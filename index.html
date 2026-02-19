@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Krocki</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oxanium:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+
+:root {
+  --bg-primary: #05060f;
+  --bg-secondary: #0a0c1e;
+  --bg-glass: rgba(10,14,40,0.55);
+  --bg-glass2: rgba(14,18,50,0.65);
+  --bg-hover: rgba(80,120,255,0.12);
+  --border-color: rgba(100,140,255,0.18);
+  --border-hover: rgba(100,180,255,0.38);
+  --accent: #4f8aff;
+  --accent2: #a259ff;
+  --accent-glow: rgba(79,138,255,0.35);
+  --text-primary: #e8eaff;
+  --text-secondary: #8890bb;
+  --text-muted: #4a5280;
+  --msg-me-bg: rgba(79,138,255,0.22);
+  --msg-other-bg: rgba(20,25,70,0.65);
+  --input-bg: rgba(10,14,40,0.75);
+  --shadow: 0 8px 32px rgba(0,0,20,0.55);
+  --blur: blur(18px);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xs: 6px;
+  --sidebar-w: 300px;
+  --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+}
+
+.light-theme {
+  --bg-primary: #dde8ff;
+  --bg-secondary: #c8d8f8;
+  --bg-glass: rgba(220,232,255,0.72);
+  --bg-glass2: rgba(210,225,255,0.80);
+  --bg-hover: rgba(79,138,255,0.10);
+  --border-color: rgba(79,138,255,0.22);
+  --border-hover: rgba(79,138,255,0.45);
+  --text-primary: #0d1040;
+  --text-secondary: #2a3a7a;
+  --text-muted: #7a90cc;
+  --msg-me-bg: rgba(79,138,255,0.18);
+  --msg-other-bg: rgba(200,215,255,0.70);
+  --input-bg: rgba(220,232,255,0.85);
+  --shadow: 0 8px 32px rgba(79,138,255,0.18);
+  --accent-glow: rgba(79,138,255,0.20);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Oxanium', sans-serif;
+  font-size: 14px;
+  transition: background var(--transition), color var(--transition);
+}
+
+canvas#starfield {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+}
+
+#app {
+  position: relative; z-index: 1;
+  width: 100%; height: 100%;
+  display: flex;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+input, textarea, select {
+  font-family: 'Oxanium', sans-serif;
+  font-size: 14px;
+  outline: none;
+  border: 1px solid var(--border-color);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  width: 100%;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  backdrop-filter: var(--blur);
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+select option { background: var(--bg-secondary); color: var(--text-primary); }
+
+button {
+  font-family: 'Oxanium', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 20px;
+  transition: all var(--transition);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 15px var(--accent-glow);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px var(--accent-glow);
+  filter: brightness(1.1);
+}
+
+.btn-primary:active { transform: translateY(0); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.btn-ghost:hover {
+  border-color: var(--border-hover);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.btn-danger {
+  background: rgba(255,60,80,0.15);
+  color: #ff4060;
+  border: 1px solid rgba(255,60,80,0.3);
+}
+
+.btn-danger:hover { background: rgba(255,60,80,0.25); }
+
+.btn-icon {
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 8px;
+  border-radius: var(--radius-xs);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.btn-icon:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+.glass-panel {
+  background: var(--bg-glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+#sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border-right: 1px solid var(--border-color);
+  z-index: 2;
+  transition: background var(--transition);
+}
+
+#sidebar-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#app-logo {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-decoration: none;
+  font-family: 'Space Mono', monospace;
+}
+
+#sidebar-controls { display: flex; gap: 6px; align-items: center; }
+
+#theme-toggle {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 6px 10px;
+  border-radius: var(--radius-xs);
+  font-size: 15px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+#theme-toggle:hover {
+  border-color: var(--border-hover);
+  color: var(--accent);
+  background: var(--bg-hover);
+}
+
+#user-switcher-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+#user-switcher-row select {
+  flex: 1;
+  padding: 7px 10px;
+  font-size: 12px;
+  border-radius: var(--radius-xs);
+}
+
+#btn-add-user {
+  padding: 7px 10px;
+  font-size: 12px;
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+#btn-add-user:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+#current-user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-hover);
+  border: 1px solid var(--border-color);
+}
+
+.avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: #fff;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.avatar-sm { width: 28px; height: 28px; font-size: 11px; }
+.avatar-lg { width: 48px; height: 48px; font-size: 18px; }
+
+.user-name-block { flex: 1; min-width: 0; }
+.user-display-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-nick {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: 'Space Mono', monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#search-section {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+#search-row {
+  display: flex;
+  gap: 6px;
+}
+
+#search-row input {
+  padding: 8px 12px;
+  font-size: 13px;
+  border-radius: var(--radius-xs);
+}
+
+#btn-search {
+  padding: 8px 12px;
+  font-size: 12px;
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+}
+
+#search-result {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-hover);
+  border: 1px solid var(--border-color);
+  display: none;
+}
+
+#search-result.visible { display: block; }
+
+.search-result-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-result-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.search-result-actions button {
+  padding: 5px 10px;
+  font-size: 11px;
+  border-radius: var(--radius-xs);
+}
+
+#sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 8px;
+}
+
+.nav-section-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  padding: 8px 8px 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition);
+  margin-bottom: 2px;
+}
+
+.nav-item:hover { background: var(--bg-hover); }
+
+.nav-item.active {
+  background: rgba(79,138,255,0.15);
+  border: 1px solid rgba(79,138,255,0.2);
+}
+
+.nav-item .item-text { flex: 1; min-width: 0; }
+
+.nav-item .item-display {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-item .item-nick {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: 'Space Mono', monospace;
+}
+
+.nav-item .item-badge {
+  font-size: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+.fav-btn {
+  font-size: 14px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: color var(--transition);
+  line-height: 1;
+}
+
+.fav-btn:hover { color: #ffcc44; }
+.fav-btn.active { color: #ffcc44; }
+
+#main-area {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+#chat-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  z-index: 1;
+}
+
+#chat-header-info { flex: 1; }
+
+#chat-header-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+#chat-header-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: 'Space Mono', monospace;
+}
+
+#chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#chat-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  gap: 12px;
+  opacity: 0.6;
+}
+
+#chat-empty .empty-icon {
+  font-size: 52px;
+  opacity: 0.4;
+}
+
+#chat-empty p {
+  font-size: 14px;
+  text-align: center;
+  max-width: 260px;
+  line-height: 1.6;
+}
+
+.message-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 75%;
+  animation: msgIn 0.18s ease;
+}
+
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message-row.me {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.message-row.other {
+  align-self: flex-start;
+}
+
+.message-bubble {
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 100%;
+  word-break: break-word;
+  position: relative;
+}
+
+.message-row.me .message-bubble {
+  background: var(--msg-me-bg);
+  border: 1px solid rgba(79,138,255,0.25);
+  border-bottom-right-radius: 4px;
+  color: var(--text-primary);
+}
+
+.message-row.other .message-bubble {
+  background: var(--msg-other-bg);
+  border: 1px solid var(--border-color);
+  border-bottom-left-radius: 4px;
+  color: var(--text-primary);
+}
+
+.message-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  font-family: 'Space Mono', monospace;
+  text-align: right;
+}
+
+.message-row.other .message-time { text-align: left; }
+
+#chat-input-area {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+#msg-input {
+  flex: 1;
+  resize: none;
+  min-height: 42px;
+  max-height: 120px;
+  border-radius: 21px;
+  padding: 10px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-y: auto;
+}
+
+#btn-send {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 18px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  box-shadow: 0 4px 14px var(--accent-glow);
+  flex-shrink: 0;
+}
+
+#btn-send:hover { transform: scale(1.08); filter: brightness(1.1); }
+
+#landing {
+  position: fixed; inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#landing-card {
+  width: 420px;
+  max-width: 95vw;
+  padding: 40px 36px;
+  background: var(--bg-glass2);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  box-shadow: var(--shadow), 0 0 60px rgba(79,138,255,0.08);
+  text-align: center;
+}
+
+#landing-logo {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  font-family: 'Space Mono', monospace;
+}
+
+#landing-tagline {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-bottom: 32px;
+  letter-spacing: 0.5px;
+}
+
+#landing-tabs {
+  display: flex;
+  gap: 2px;
+  background: rgba(0,0,30,0.3);
+  border-radius: 10px;
+  padding: 3px;
+  margin-bottom: 24px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 8px;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all var(--transition);
+  border: none;
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  box-shadow: 0 2px 10px var(--accent-glow);
+}
+
+.landing-form { display: flex; flex-direction: column; gap: 12px; }
+
+.form-group { display: flex; flex-direction: column; gap: 5px; text-align: left; }
+
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.5px;
+}
+
+.form-error {
+  font-size: 11px;
+  color: #ff4060;
+  min-height: 16px;
+  margin-top: -4px;
+}
+
+.form-actions { display: flex; gap: 8px; margin-top: 8px; }
+.form-actions button { flex: 1; }
+
+#step-indicator {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.step-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--border-color);
+  transition: all var(--transition);
+}
+
+.step-dot.active { background: var(--accent); transform: scale(1.3); }
+.step-dot.done { background: var(--accent2); }
+
+.forgot-link {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  font-family: 'Oxanium', sans-serif;
+  display: block;
+  text-align: right;
+  margin-top: -6px;
+}
+
+.forgot-link:hover { color: var(--accent2); }
+
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,20,0.55);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.modal-overlay.hidden { display: none; }
+
+.modal-box {
+  width: 400px;
+  max-width: 95vw;
+  padding: 32px 28px;
+  background: var(--bg-glass2);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  box-shadow: var(--shadow), 0 0 40px rgba(79,138,255,0.10);
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-title .modal-icon { font-size: 22px; }
+
+.hidden { display: none !important; }
+
+.success-msg {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-primary);
+}
+
+.success-icon {
+  font-size: 48px;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.success-msg h3 { margin-bottom: 8px; font-size: 18px; }
+.success-msg p { color: var(--text-muted); font-size: 13px; margin-bottom: 20px; }
+
+.info-text {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: var(--bg-hover);
+  border-radius: var(--radius-xs);
+  border-left: 3px solid var(--accent);
+}
+
+.pulse {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.no-chat-selected {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-muted);
+  opacity: 0.5;
+  gap: 14px;
+}
+
+.no-chat-selected .nc-icon { font-size: 64px; opacity: 0.3; }
+.no-chat-selected p { font-size: 14px; text-align: center; max-width: 260px; line-height: 1.6; }
+
+#welcome-area {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.badge-online {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #22cc77;
+  box-shadow: 0 0 6px #22cc77;
+  flex-shrink: 0;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 8px 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.profile-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.profile-header .avatar-lg {
+  width: 64px; height: 64px; font-size: 24px;
+}
+
+@media (max-width: 680px) {
+  #sidebar { width: 220px; min-width: 220px; }
+  --sidebar-w: 220px;
+}
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<div id="app">
+  <aside id="sidebar">
+    <div id="sidebar-header">
+      <div id="sidebar-top">
+        <span id="app-logo">KROCKI</span>
+        <div id="sidebar-controls">
+          <button id="theme-toggle" title="Toggle theme">☀</button>
+        </div>
+      </div>
+      <div id="user-switcher-row">
+        <select id="user-switcher" title="Switch user"></select>
+        <button id="btn-add-user">+ Add</button>
+      </div>
+      <div id="current-user-info">
+        <div class="avatar" id="current-avatar">?</div>
+        <div class="user-name-block">
+          <div class="user-display-name" id="current-display">—</div>
+          <div class="user-nick" id="current-nick">not signed in</div>
+        </div>
+        <div class="badge-online pulse" id="online-badge" style="display:none"></div>
+      </div>
+    </div>
+    <div id="search-section">
+      <div id="search-row">
+        <input type="text" id="search-input" placeholder="Search by nick…">
+        <button class="btn-primary btn-icon" id="btn-search" style="border-radius:var(--radius-xs);padding:8px 12px;font-size:12px;">🔍</button>
+      </div>
+      <div id="search-result" aria-live="polite"></div>
+    </div>
+    <div id="sidebar-nav">
+      <div class="nav-section-title">Favorites</div>
+      <div id="fav-list"></div>
+      <div class="divider"></div>
+      <div class="nav-section-title">All Users</div>
+      <div id="all-users-list"></div>
+    </div>
+  </aside>
+
+  <main id="main-area">
+    <div id="welcome-area">
+      <div class="no-chat-selected">
+        <div class="nc-icon">🌌</div>
+        <p>Select a contact to start a conversation or search by nick above</p>
+      </div>
+    </div>
+    <div id="chat-panel" class="hidden" style="display:flex;flex-direction:column;height:100%;">
+      <div id="chat-header">
+        <div class="avatar" id="chat-avatar">?</div>
+        <div id="chat-header-info">
+          <div id="chat-header-name">—</div>
+          <div id="chat-header-sub">@—</div>
+        </div>
+        <button class="btn-ghost" id="btn-fav-chat" style="font-size:18px;padding:6px 10px;">☆</button>
+      </div>
+      <div id="chat-area"></div>
+      <div id="chat-input-area">
+        <textarea id="msg-input" placeholder="Send a message…" rows="1"></textarea>
+        <button id="btn-send" class="btn-primary">➤</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="landing">
+  <div id="landing-card" class="glass-panel">
+    <div id="landing-logo">KROCKI</div>
+    <div id="landing-tagline">Cosmic messaging — no limits</div>
+
+    <div id="landing-tabs">
+      <button class="tab-btn active" id="tab-login">Sign In</button>
+      <button class="tab-btn" id="tab-register">Register</button>
+    </div>
+
+    <div id="login-panel">
+      <div class="landing-form">
+        <div class="form-group">
+          <label class="form-label">Nickname</label>
+          <input type="text" id="login-nick" placeholder="Your nick" autocomplete="username">
+          <div class="form-error" id="login-nick-err"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="login-pass" placeholder="Your password" autocomplete="current-password">
+          <div class="form-error" id="login-pass-err"></div>
+          <button class="forgot-link" id="btn-forgot">Forgot password?</button>
+        </div>
+        <div class="form-error" id="login-general-err"></div>
+        <div class="form-actions">
+          <button class="btn-primary" id="btn-login">Sign In</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="register-panel" class="hidden">
+      <div id="step-indicator">
+        <div class="step-dot active" id="dot-1"></div>
+        <div class="step-dot" id="dot-2"></div>
+        <div class="step-dot" id="dot-3"></div>
+      </div>
+      <div id="reg-step-1">
+        <div class="info-text">Choose your unique nickname — this is how others will find you.</div>
+        <div class="landing-form">
+          <div class="form-group">
+            <label class="form-label">Nickname (3–24 letters)</label>
+            <input type="text" id="reg-nick" placeholder="e.g. StarWatcher" maxlength="24" autocomplete="off">
+            <div class="form-error" id="reg-nick-err"></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" id="btn-reg-next1">Next →</button>
+          </div>
+        </div>
+      </div>
+      <div id="reg-step-2" class="hidden">
+        <div class="info-text">Create a strong password. Minimum 6 characters.</div>
+        <div class="landing-form">
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="reg-pass" placeholder="Min 6 characters" autocomplete="new-password">
+            <div class="form-error" id="reg-pass-err"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            <input type="password" id="reg-pass2" placeholder="Repeat password" autocomplete="new-password">
+            <div class="form-error" id="reg-pass2-err"></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-ghost" id="btn-reg-back1">← Back</button>
+            <button class="btn-primary" id="btn-reg-next2">Next →</button>
+          </div>
+        </div>
+      </div>
+      <div id="reg-step-3" class="hidden">
+        <div class="info-text">Enter your email — used for account recovery.</div>
+        <div class="landing-form">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="reg-email" placeholder="you@example.com" autocomplete="email">
+            <div class="form-error" id="reg-email-err"></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-ghost" id="btn-reg-back2">← Back</button>
+            <button class="btn-primary" id="btn-reg-finish">Create Account</button>
+          </div>
+        </div>
+      </div>
+      <div id="reg-success" class="hidden">
+        <div class="success-msg">
+          <span class="success-icon">🚀</span>
+          <h3>Account Created!</h3>
+          <p>You're ready to explore the cosmos. Sign in to continue.</p>
+          <button class="btn-primary" id="btn-go-login">Go to Sign In</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-forgot" class="modal-overlay hidden">
+  <div class="modal-box glass-panel">
+    <div class="modal-title"><span class="modal-icon">🔑</span> Account Recovery</div>
+    <div class="landing-form">
+      <div class="form-group">
+        <label class="form-label">Registered Email</label>
+        <input type="email" id="forgot-email" placeholder="your@email.com">
+        <div class="form-error" id="forgot-email-err"></div>
+      </div>
+      <div id="forgot-new-pass-group" class="hidden">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label class="form-label">New Password</label>
+          <input type="password" id="forgot-new-pass" placeholder="Min 6 characters" autocomplete="new-password">
+          <div class="form-error" id="forgot-new-pass-err"></div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-ghost" id="btn-forgot-cancel">Cancel</button>
+        <button class="btn-primary" id="btn-forgot-submit">Find Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-add-user" class="modal-overlay hidden">
+  <div class="modal-box glass-panel">
+    <div class="modal-title"><span class="modal-icon">👤</span> Add User Profile</div>
+    <div id="add-user-steps">
+      <div id="add-step-indicator" style="display:flex;justify-content:center;gap:8px;margin-bottom:16px;">
+        <div class="step-dot active" id="add-dot-1"></div>
+        <div class="step-dot" id="add-dot-2"></div>
+        <div class="step-dot" id="add-dot-3"></div>
+      </div>
+      <div id="add-step-1">
+        <div class="info-text">Enter the nickname for the new profile.</div>
+        <div class="landing-form">
+          <div class="form-group">
+            <label class="form-label">Nickname (3–24 letters)</label>
+            <input type="text" id="add-nick" placeholder="e.g. CosmosExplorer" maxlength="24" autocomplete="off">
+            <div class="form-error" id="add-nick-err"></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-ghost" id="btn-add-cancel1">Cancel</button>
+            <button class="btn-primary" id="btn-add-next1">Next →</button>
+          </div>
+        </div>
+      </div>
+      <div id="add-step-2" class="hidden">
+        <div class="info-text">Set a password for this profile.</div>
+        <div class="landing-form">
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="add-pass" placeholder="Min 6 characters" autocomplete="new-password">
+            <div class="form-error" id="add-pass-err"></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-ghost" id="btn-add-back1">← Back</button>
+            <button class="btn-primary" id="btn-add-next2">Next →</button>
+          </div>
+        </div>
+      </div>
+      <div id="add-step-3" class="hidden">
+        <div class="info-text">Provide an email for account recovery.</div>
+        <div class="landing-form">
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" id="add-email" placeholder="you@example.com" autocomplete="email">
+            <div class="form-error" id="add-email-err"></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-ghost" id="btn-add-back2">← Back</button>
+            <button class="btn-primary" id="btn-add-finish">Create Profile</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-display" class="modal-overlay hidden">
+  <div class="modal-box glass-panel">
+    <div class="modal-title"><span class="modal-icon">✏️</span> Set Display Name</div>
+    <div class="info-text">Your display name is how others see you. Use only English letters (3–24).</div>
+    <div class="landing-form">
+      <div class="form-group">
+        <label class="form-label">Display Name</label>
+        <input type="text" id="display-input" placeholder="e.g. StarCaptain" maxlength="24" autocomplete="off">
+        <div class="form-error" id="display-err"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" id="btn-display-save">Save Display Name</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-contact-profile" class="modal-overlay hidden">
+  <div class="modal-box glass-panel">
+    <div id="contact-profile-inner"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+
+  const STORAGE_KEY = 'krocki_users_v1';
+  const SESSION_KEY = 'krocki_session_v1';
+  const THEME_KEY = 'krocki_theme_v1';
+  const MSGS_KEY = 'krocki_msgs_v1';
+
+  let users = [];
+  let currentUser = null;
+  let currentChat = null;
+  let chatMessages = {};
+  let regTempNick = '';
+  let regTempPass = '';
+  let forgotEmailFound = null;
+  let addTempNick = '';
+  let addTempPass = '';
+
+  function loadUsers() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          users = parsed;
+        }
+      }
+    } catch(e) {
+      users = [];
+    }
+  }
+
+  function saveUsers() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+    } catch(e) {}
+  }
+
+  function loadMessages() {
+    try {
+      const raw = localStorage.getItem(MSGS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          chatMessages = parsed;
+        }
+      }
+    } catch(e) {
+      chatMessages = {};
+    }
+  }
+
+  function saveMessages() {
+    try {
+      localStorage.setItem(MSGS_KEY, JSON.stringify(chatMessages));
+    } catch(e) {}
+  }
+
+  function loadSession() {
+    try {
+      return localStorage.getItem(SESSION_KEY) || null;
+    } catch(e) { return null; }
+  }
+
+  function saveSession(nick) {
+    try {
+      if (nick) {
+        localStorage.setItem(SESSION_KEY, nick);
+      } else {
+        localStorage.removeItem(SESSION_KEY);
+      }
+    } catch(e) {}
+  }
+
+  function loadTheme() {
+    try {
+      return localStorage.getItem(THEME_KEY) || 'dark';
+    } catch(e) { return 'dark'; }
+  }
+
+  function saveTheme(t) {
+    try {
+      localStorage.setItem(THEME_KEY, t);
+    } catch(e) {}
+  }
+
+  function validateNick(n) {
+    if (!n || typeof n !== 'string') return false;
+    return /^[a-zA-Z]{3,24}$/.test(n);
+  }
+
+  function validatePass(p) {
+    return typeof p === 'string' && p.length >= 6;
+  }
+
+  function validateEmail(e) {
+    return typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  }
+
+  function findUser(nick) {
+    if (!nick) return null;
+    return users.find(u => u.nick.toLowerCase() === nick.toLowerCase()) || null;
+  }
+
+  function findUserByEmail(email) {
+    if (!email) return null;
+    return users.find(u => u.email.toLowerCase() === email.toLowerCase()) || null;
+  }
+
+  function getUserInitials(u) {
+    if (!u) return '?';
+    const d = u.display || u.nick;
+    return d.charAt(0).toUpperCase();
+  }
+
+  function getChatKey(nickA, nickB) {
+    const sorted = [nickA, nickB].map(s => s.toLowerCase()).sort();
+    return sorted.join('__');
+  }
+
+  function getMessages(nickA, nickB) {
+    const key = getChatKey(nickA, nickB);
+    if (!chatMessages[key]) chatMessages[key] = [];
+    return chatMessages[key];
+  }
+
+  function addMessage(fromNick, toNick, text) {
+    const key = getChatKey(fromNick, toNick);
+    if (!chatMessages[key]) chatMessages[key] = [];
+    const msg = {
+      from: fromNick,
+      text: text,
+      time: new Date().toISOString()
+    };
+    chatMessages[key].push(msg);
+    saveMessages();
+    return msg;
+  }
+
+  function formatTime(iso) {
+    try {
+      const d = new Date(iso);
+      return d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+    } catch(e) { return ''; }
+  }
+
+  function isFavorite(user, nick) {
+    if (!user || !Array.isArray(user.favorites)) return false;
+    return user.favorites.some(f => f.toLowerCase() === nick.toLowerCase());
+  }
+
+  function toggleFavorite(user, nick) {
+    if (!user || !nick) return;
+    if (!Array.isArray(user.favorites)) user.favorites = [];
+    const idx = user.favorites.findIndex(f => f.toLowerCase() === nick.toLowerCase());
+    if (idx >= 0) {
+      user.favorites.splice(idx, 1);
+    } else {
+      user.favorites.push(nick);
+    }
+    saveUsers();
+  }
+
+  let currentTheme = 'dark';
+
+  function applyTheme(t) {
+    currentTheme = t;
+    const body = document.body;
+    if (t === 'light') {
+      body.classList.add('light-theme');
+    } else {
+      body.classList.remove('light-theme');
+    }
+    const btn = document.getElementById('theme-toggle');
+    if (btn) btn.textContent = t === 'light' ? '🌙' : '☀';
+    saveTheme(t);
+  }
+
+  function toggleTheme() {
+    applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+  }
+
+  function showLanding() {
+    const el = document.getElementById('landing');
+    if (el) el.style.display = 'flex';
+  }
+
+  function hideLanding() {
+    const el = document.getElementById('landing');
+    if (el) el.style.display = 'none';
+  }
+
+  function showModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('hidden');
+  }
+
+  function hideModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  }
+
+  function setError(id, msg) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = msg || '';
+  }
+
+  function clearErrors(...ids) {
+    ids.forEach(id => setError(id, ''));
+  }
+
+  function getVal(id) {
+    const el = document.getElementById(id);
+    return el ? (el.value || '').trim() : '';
+  }
+
+  function setVal(id, v) {
+    const el = document.getElementById(id);
+    if (el) el.value = v || '';
+  }
+
+  function updateUserSwitcher() {
+    const sel = document.getElementById('user-switcher');
+    if (!sel) return;
+    sel.innerHTML = '';
+    const noOpt = document.createElement('option');
+    noOpt.value = '';
+    noOpt.textContent = '— switch user —';
+    sel.appendChild(noOpt);
+    users.forEach(u => {
+      const opt = document.createElement('option');
+      opt.value = u.nick;
+      opt.textContent = (u.display || u.nick) + ' (@' + u.nick + ')';
+      if (currentUser && u.nick === currentUser.nick) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  function updateCurrentUserUI() {
+    const avatarEl = document.getElementById('current-avatar');
+    const displayEl = document.getElementById('current-display');
+    const nickEl = document.getElementById('current-nick');
+    const badgeEl = document.getElementById('online-badge');
+
+    if (currentUser) {
+      if (avatarEl) avatarEl.textContent = getUserInitials(currentUser);
+      if (displayEl) displayEl.textContent = currentUser.display || currentUser.nick;
+      if (nickEl) nickEl.textContent = '@' + currentUser.nick;
+      if (badgeEl) badgeEl.style.display = 'block';
+    } else {
+      if (avatarEl) avatarEl.textContent = '?';
+      if (displayEl) displayEl.textContent = '—';
+      if (nickEl) nickEl.textContent = 'not signed in';
+      if (badgeEl) badgeEl.style.display = 'none';
+    }
+  }
+
+  function renderSidebar() {
+    renderFavList();
+    renderAllUsersList();
+  }
+
+  function renderFavList() {
+    const container = document.getElementById('fav-list');
+    if (!container) return;
+    container.innerHTML = '';
+    if (!currentUser || !Array.isArray(currentUser.favorites) || currentUser.favorites.length === 0) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'color:var(--text-muted);font-size:12px;padding:6px 10px;font-style:italic;';
+      empty.textContent = 'No favorites yet';
+      container.appendChild(empty);
+      return;
+    }
+    currentUser.favorites.forEach(nick => {
+      const u = findUser(nick);
+      if (!u) return;
+      container.appendChild(createNavItem(u, true));
+    });
+  }
+
+  function renderAllUsersList() {
+    const container = document.getElementById('all-users-list');
+    if (!container) return;
+    container.innerHTML = '';
+    users.forEach(u => {
+      if (currentUser && u.nick === currentUser.nick) return;
+      container.appendChild(createNavItem(u, false));
+    });
+    if (container.children.length === 0) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'color:var(--text-muted);font-size:12px;padding:6px 10px;font-style:italic;';
+      empty.textContent = 'No other users found';
+      container.appendChild(empty);
+    }
+  }
+
+  function createNavItem(u, fromFav) {
+    const item = document.createElement('div');
+    item.className = 'nav-item';
+    if (currentChat && currentChat.nick === u.nick) item.classList.add('active');
+
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar avatar-sm';
+    avatar.textContent = getUserInitials(u);
+
+    const textBlock = document.createElement('div');
+    textBlock.className = 'item-text';
+
+    const dispName = document.createElement('div');
+    dispName.className = 'item-display';
+    dispName.textContent = u.display || u.nick;
+
+    const nickDiv = document.createElement('div');
+    nickDiv.className = 'item-nick';
+    nickDiv.textContent = '@' + u.nick;
+
+    textBlock.appendChild(dispName);
+    textBlock.appendChild(nickDiv);
+
+    const favBtn = document.createElement('button');
+    favBtn.className = 'fav-btn' + (currentUser && isFavorite(currentUser, u.nick) ? ' active' : '');
+    favBtn.textContent = currentUser && isFavorite(currentUser, u.nick) ? '★' : '☆';
+    favBtn.title = isFavorite(currentUser, u.nick) ? 'Remove from favorites' : 'Add to favorites';
+
+    favBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (!currentUser) return;
+      toggleFavorite(currentUser, u.nick);
+      renderSidebar();
+    });
+
+    item.appendChild(avatar);
+    item.appendChild(textBlock);
+    item.appendChild(favBtn);
+
+    item.addEventListener('click', function() {
+      openChat(u);
+    });
+
+    return item;
+  }
+
+  function openChat(u) {
+    if (!currentUser) return;
+    currentChat = u;
+
+    const welcomeArea = document.getElementById('welcome-area');
+    const chatPanel = document.getElementById('chat-panel');
+
+    if (welcomeArea) welcomeArea.style.display = 'none';
+    if (chatPanel) {
+      chatPanel.classList.remove('hidden');
+      chatPanel.style.display = 'flex';
+    }
+
+    const chatAvatar = document.getElementById('chat-avatar');
+    const chatName = document.getElementById('chat-header-name');
+    const chatSub = document.getElementById('chat-header-sub');
+    const favBtn = document.getElementById('btn-fav-chat');
+
+    if (chatAvatar) chatAvatar.textContent = getUserInitials(u);
+    if (chatName) chatName.textContent = u.display || u.nick;
+    if (chatSub) chatSub.textContent = '@' + u.nick;
+
+    if (favBtn && currentUser) {
+      const isFav = isFavorite(currentUser, u.nick);
+      favBtn.textContent = isFav ? '★' : '☆';
+      favBtn.title = isFav ? 'Remove from favorites' : 'Add to favorites';
+    }
+
+    renderMessages();
+    renderSidebar();
+
+    const msgInput = document.getElementById('msg-input');
+    if (msgInput) msgInput.focus();
+  }
+
+  function renderMessages() {
+    const area = document.getElementById('chat-area');
+    if (!area || !currentUser || !currentChat) return;
+    area.innerHTML = '';
+
+    const msgs = getMessages(currentUser.nick, currentChat.nick);
+
+    if (msgs.length === 0) {
+      const empty = document.createElement('div');
+      empty.id = 'chat-empty';
+      empty.style.cssText = 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-muted);gap:12px;opacity:0.55;';
+      empty.innerHTML = '<div style="font-size:42px;opacity:0.4;">💬</div><p style="font-size:13px;text-align:center;max-width:220px;line-height:1.7;">No messages yet. Say something to break the cosmic silence.</p>';
+      area.appendChild(empty);
+      return;
+    }
+
+    msgs.forEach(msg => {
+      const isMe = msg.from.toLowerCase() === currentUser.nick.toLowerCase();
+      const row = document.createElement('div');
+      row.className = 'message-row ' + (isMe ? 'me' : 'other');
+
+      const senderUser = findUser(msg.from);
+
+      if (!isMe) {
+        const av = document.createElement('div');
+        av.className = 'avatar avatar-sm';
+        av.textContent = senderUser ? getUserInitials(senderUser) : msg.from.charAt(0).toUpperCase();
+        row.appendChild(av);
+      }
+
+      const bubbleWrap = document.createElement('div');
+      bubbleWrap.style.cssText = 'display:flex;flex-direction:column;max-width:100%;';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'message-bubble';
+      bubble.textContent = msg.text;
+
+      const timeEl = document.createElement('div');
+      timeEl.className = 'message-time';
+      timeEl.textContent = formatTime(msg.time);
+
+      bubbleWrap.appendChild(bubble);
+      bubbleWrap.appendChild(timeEl);
+      row.appendChild(bubbleWrap);
+
+      area.appendChild(row);
+    });
+
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function sendMessage() {
+    if (!currentUser || !currentChat) return;
+    const input = document.getElementById('msg-input');
+    if (!input) return;
+    const text = (input.value || '').trim();
+    if (!text) return;
+    input.value = '';
+    input.style.height = 'auto';
+
+    addMessage(currentUser.nick, currentChat.nick, text);
+    renderMessages();
+  }
+
+  function loginUser(nick) {
+    const u = findUser(nick);
+    if (!u) return;
+    currentUser = u;
+    saveSession(nick);
+    updateUserSwitcher();
+    updateCurrentUserUI();
+    renderSidebar();
+    hideLanding();
+
+    if (!validateNick(u.display || '')) {
+      showModal('modal-display');
+      const di = document.getElementById('display-input');
+      if (di) {
+        di.value = '';
+        di.focus();
+      }
+    }
+  }
+
+  function setupLandingTabs() {
+    const tabLogin = document.getElementById('tab-login');
+    const tabReg = document.getElementById('tab-register');
+    const loginPanel = document.getElementById('login-panel');
+    const regPanel = document.getElementById('register-panel');
+
+    if (tabLogin) {
+      tabLogin.addEventListener('click', function() {
+        tabLogin.classList.add('active');
+        if (tabReg) tabReg.classList.remove('active');
+        if (loginPanel) loginPanel.classList.remove('hidden');
+        if (regPanel) regPanel.classList.add('hidden');
+      });
+    }
+
+    if (tabReg) {
+      tabReg.addEventListener('click', function() {
+        tabReg.classList.add('active');
+        if (tabLogin) tabLogin.classList.remove('active');
+        if (regPanel) regPanel.classList.remove('hidden');
+        if (loginPanel) loginPanel.classList.add('hidden');
+        resetRegSteps();
+      });
+    }
+  }
+
+  function resetRegSteps() {
+    regTempNick = '';
+    regTempPass = '';
+    setVal('reg-nick', '');
+    setVal('reg-pass', '');
+    setVal('reg-pass2', '');
+    setVal('reg-email', '');
+    clearErrors('reg-nick-err', 'reg-pass-err', 'reg-pass2-err', 'reg-email-err');
+
+    const s1 = document.getElementById('reg-step-1');
+    const s2 = document.getElementById('reg-step-2');
+    const s3 = document.getElementById('reg-step-3');
+    const suc = document.getElementById('reg-success');
+
+    if (s1) s1.classList.remove('hidden');
+    if (s2) s2.classList.add('hidden');
+    if (s3) s3.classList.add('hidden');
+    if (suc) suc.classList.add('hidden');
+
+    updateStepDots(1);
+  }
+
+  function updateStepDots(step) {
+    const d1 = document.getElementById('dot-1');
+    const d2 = document.getElementById('dot-2');
+    const d3 = document.getElementById('dot-3');
+
+    [d1, d2, d3].forEach(d => { if (d) { d.classList.remove('active', 'done'); } });
+
+    if (step === 1) {
+      if (d1) d1.classList.add('active');
+    } else if (step === 2) {
+      if (d1) d1.classList.add('done');
+      if (d2) d2.classList.add('active');
+    } else if (step === 3) {
+      if (d1) d1.classList.add('done');
+      if (d2) d2.classList.add('done');
+      if (d3) d3.classList.add('active');
+    } else if (step === 4) {
+      if (d1) d1.classList.add('done');
+      if (d2) d2.classList.add('done');
+      if (d3) d3.classList.add('done');
+    }
+  }
+
+  function setupRegistration() {
+    const btn1 = document.getElementById('btn-reg-next1');
+    const btn2 = document.getElementById('btn-reg-next2');
+    const btn3 = document.getElementById('btn-reg-finish');
+    const back1 = document.getElementById('btn-reg-back1');
+    const back2 = document.getElementById('btn-reg-back2');
+    const goLogin = document.getElementById('btn-go-login');
+
+    if (btn1) {
+      btn1.addEventListener('click', function() {
+        const nick = getVal('reg-nick');
+        clearErrors('reg-nick-err');
+        if (!validateNick(nick)) {
+          setError('reg-nick-err', 'Only English letters, 3–24 characters');
+          return;
+        }
+        if (findUser(nick)) {
+          setError('reg-nick-err', 'This nickname is already taken');
+          return;
+        }
+        regTempNick = nick;
+        document.getElementById('reg-step-1').classList.add('hidden');
+        document.getElementById('reg-step-2').classList.remove('hidden');
+        updateStepDots(2);
+        const passEl = document.getElementById('reg-pass');
+        if (passEl) passEl.focus();
+      });
+    }
+
+    if (back1) {
+      back1.addEventListener('click', function() {
+        document.getElementById('reg-step-2').classList.add('hidden');
+        document.getElementById('reg-step-1').classList.remove('hidden');
+        updateStepDots(1);
+      });
+    }
+
+    if (btn2) {
+      btn2.addEventListener('click', function() {
+        const pass = getVal('reg-pass');
+        const pass2 = getVal('reg-pass2');
+        clearErrors('reg-pass-err', 'reg-pass2-err');
+        if (!validatePass(pass)) {
+          setError('reg-pass-err', 'Password must be at least 6 characters');
+          return;
+        }
+        if (pass !== pass2) {
+          setError('reg-pass2-err', 'Passwords do not match');
+          return;
+        }
+        regTempPass = pass;
+        document.getElementById('reg-step-2').classList.add('hidden');
+        document.getElementById('reg-step-3').classList.remove('hidden');
+        updateStepDots(3);
+        const emailEl = document.getElementById('reg-email');
+        if (emailEl) emailEl.focus();
+      });
+    }
+
+    if (back2) {
+      back2.addEventListener('click', function() {
+        document.getElementById('reg-step-3').classList.add('hidden');
+        document.getElementById('reg-step-2').classList.remove('hidden');
+        updateStepDots(2);
+      });
+    }
+
+    if (btn3) {
+      btn3.addEventListener('click', function() {
+        const email = getVal('reg-email');
+        clearErrors('reg-email-err');
+        if (!validateEmail(email)) {
+          setError('reg-email-err', 'Enter a valid email address');
+          return;
+        }
+        if (findUserByEmail(email)) {
+          setError('reg-email-err', 'This email is already registered');
+          return;
+        }
+        const newUser = {
+          nick: regTempNick,
+          password: regTempPass,
+          email: email,
+          display: regTempNick,
+          favorites: []
+        };
+        users.push(newUser);
+        saveUsers();
+        updateStepDots(4);
+        document.getElementById('reg-step-3').classList.add('hidden');
+        document.getElementById('reg-success').classList.remove('hidden');
+        updateUserSwitcher();
+      });
+    }
+
+    if (goLogin) {
+      goLogin.addEventListener('click', function() {
+        const tabLogin = document.getElementById('tab-login');
+        if (tabLogin) tabLogin.click();
+        const loginNick = document.getElementById('login-nick');
+        if (loginNick) {
+          loginNick.value = regTempNick;
+          loginNick.focus();
+        }
+      });
+    }
+  }
+
+  function setupLogin() {
+    const btnLogin = document.getElementById('btn-login');
+    const loginNick = document.getElementById('login-nick');
+    const loginPass = document.getElementById('login-pass');
+
+    function doLogin() {
+      const nick = getVal('login-nick');
+      const pass = getVal('login-pass');
+      clearErrors('login-nick-err', 'login-pass-err', 'login-general-err');
+
+      if (!nick) { setError('login-nick-err', 'Enter your nickname'); return; }
+      if (!pass) { setError('login-pass-err', 'Enter your password'); return; }
+
+      const u = findUser(nick);
+      if (!u) { setError('login-general-err', 'No account found with this nickname'); return; }
+      if (u.password !== pass) { setError('login-general-err', 'Incorrect password'); return; }
+
+      loginUser(nick);
+    }
+
+    if (btnLogin) btnLogin.addEventListener('click', doLogin);
+    if (loginNick) {
+      loginNick.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          const passEl = document.getElementById('login-pass');
+          if (passEl) passEl.focus();
+        }
+      });
+    }
+    if (loginPass) {
+      loginPass.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') doLogin();
+      });
+    }
+  }
+
+  function setupForgot() {
+    const btnForgot = document.getElementById('btn-forgot');
+    const btnCancel = document.getElementById('btn-forgot-cancel');
+    const btnSubmit = document.getElementById('btn-forgot-submit');
+
+    if (btnForgot) {
+      btnForgot.addEventListener('click', function() {
+        forgotEmailFound = null;
+        setVal('forgot-email', '');
+        setVal('forgot-new-pass', '');
+        clearErrors('forgot-email-err', 'forgot-new-pass-err');
+        const grp = document.getElementById('forgot-new-pass-group');
+        if (grp) grp.classList.add('hidden');
+        const submitBtn = document.getElementById('btn-forgot-submit');
+        if (submitBtn) submitBtn.textContent = 'Find Account';
+        showModal('modal-forgot');
+        const emailEl = document.getElementById('forgot-email');
+        if (emailEl) emailEl.focus();
+      });
+    }
+
+    if (btnCancel) {
+      btnCancel.addEventListener('click', function() {
+        hideModal('modal-forgot');
+      });
+    }
+
+    if (btnSubmit) {
+      btnSubmit.addEventListener('click', function() {
+        if (!forgotEmailFound) {
+          const email = getVal('forgot-email');
+          clearErrors('forgot-email-err');
+          if (!validateEmail(email)) {
+            setError('forgot-email-err', 'Enter a valid email address');
+            return;
+          }
+          const u = findUserByEmail(email);
+          if (!u) {
+            setError('forgot-email-err', 'No account found with this email');
+            return;
+          }
+          forgotEmailFound = u;
+          const grp = document.getElementById('forgot-new-pass-group');
+          if (grp) grp.classList.remove('hidden');
+          if (btnSubmit) btnSubmit.textContent = 'Reset Password';
+          const newPassEl = document.getElementById('forgot-new-pass');
+          if (newPassEl) newPassEl.focus();
+        } else {
+          const newPass = getVal('forgot-new-pass');
+          clearErrors('forgot-new-pass-err');
+          if (!validatePass(newPass)) {
+            setError('forgot-new-pass-err', 'Password must be at least 6 characters');
+            return;
+          }
+          forgotEmailFound.password = newPass;
+          saveUsers();
+          hideModal('modal-forgot');
+          alert('Password has been reset. You can now sign in with your new password.');
+          forgotEmailFound = null;
+        }
+      });
+    }
+  }
+
+  function setupAddUser() {
+    const btnOpen = document.getElementById('btn-add-user');
+    const cancel1 = document.getElementById('btn-add-cancel1');
+    const back1 = document.getElementById('btn-add-back1');
+    const back2 = document.getElementById('btn-add-back2');
+    const next1 = document.getElementById('btn-add-next1');
+    const next2 = document.getElementById('btn-add-next2');
+    const finish = document.getElementById('btn-add-finish');
+
+    function resetAddSteps() {
+      addTempNick = '';
+      addTempPass = '';
+      setVal('add-nick', '');
+      setVal('add-pass', '');
+      setVal('add-email', '');
+      clearErrors('add-nick-err', 'add-pass-err', 'add-email-err');
+
+      document.getElementById('add-step-1').classList.remove('hidden');
+      document.getElementById('add-step-2').classList.add('hidden');
+      document.getElementById('add-step-3').classList.add('hidden');
+
+      updateAddDots(1);
+    }
+
+    function updateAddDots(step) {
+      const d1 = document.getElementById('add-dot-1');
+      const d2 = document.getElementById('add-dot-2');
+      const d3 = document.getElementById('add-dot-3');
+      [d1, d2, d3].forEach(d => { if (d) d.classList.remove('active', 'done'); });
+      if (step === 1) { if (d1) d1.classList.add('active'); }
+      else if (step === 2) { if (d1) d1.classList.add('done'); if (d2) d2.classList.add('active'); }
+      else if (step === 3) { if (d1) d1.classList.add('done'); if (d2) d2.classList.add('done'); if (d3) d3.classList.add('active'); }
+    }
+
+    if (btnOpen) {
+      btnOpen.addEventListener('click', function() {
+        resetAddSteps();
+        showModal('modal-add-user');
+        const el = document.getElementById('add-nick');
+        if (el) el.focus();
+      });
+    }
+
+    if (cancel1) cancel1.addEventListener('click', function() { hideModal('modal-add-user'); });
+    if (back1) back1.addEventListener('click', function() {
+      document.getElementById('add-step-2').classList.add('hidden');
+      document.getElementById('add-step-1').classList.remove('hidden');
+      updateAddDots(1);
+    });
+    if (back2) back2.addEventListener('click', function() {
+      document.getElementById('add-step-3').classList.add('hidden');
+      document.getElementById('add-step-2').classList.remove('hidden');
+      updateAddDots(2);
+    });
+
+    if (next1) {
+      next1.addEventListener('click', function() {
+        const nick = getVal('add-nick');
+        clearErrors('add-nick-err');
+        if (!validateNick(nick)) {
+          setError('add-nick-err', 'Only English letters, 3–24 characters');
+          return;
+        }
+        if (findUser(nick)) {
+          setError('add-nick-err', 'This nickname is already taken');
+          return;
+        }
+        addTempNick = nick;
+        document.getElementById('add-step-1').classList.add('hidden');
+        document.getElementById('add-step-2').classList.remove('hidden');
+        updateAddDots(2);
+        const passEl = document.getElementById('add-pass');
+        if (passEl) passEl.focus();
+      });
+    }
+
+    if (next2) {
+      next2.addEventListener('click', function() {
+        const pass = getVal('add-pass');
+        clearErrors('add-pass-err');
+        if (!validatePass(pass)) {
+          setError('add-pass-err', 'Password must be at least 6 characters');
+          return;
+        }
+        addTempPass = pass;
+        document.getElementById('add-step-2').classList.add('hidden');
+        document.getElementById('add-step-3').classList.remove('hidden');
+        updateAddDots(3);
+        const emailEl = document.getElementById('add-email');
+        if (emailEl) emailEl.focus();
+      });
+    }
+
+    if (finish) {
+      finish.addEventListener('click', function() {
+        const email = getVal('add-email');
+        clearErrors('add-email-err');
+        if (!validateEmail(email)) {
+          setError('add-email-err', 'Enter a valid email address');
+          return;
+        }
+        if (findUserByEmail(email)) {
+          setError('add-email-err', 'This email is already registered');
+          return;
+        }
+        const newUser = {
+          nick: addTempNick,
+          password: addTempPass,
+          email: email,
+          display: addTempNick,
+          favorites: []
+        };
+        users.push(newUser);
+        saveUsers();
+        updateUserSwitcher();
+        renderSidebar();
+        hideModal('modal-add-user');
+        alert('Profile for @' + addTempNick + ' has been created successfully!');
+      });
+    }
+  }
+
+  function setupUserSwitcher() {
+    const sel = document.getElementById('user-switcher');
+    if (!sel) return;
+
+    sel.addEventListener('change', function() {
+      const nick = sel.value;
+      if (!nick) return;
+      if (currentUser && currentUser.nick === nick) {
+        sel.value = currentUser.nick;
+        return;
+      }
+      const u = findUser(nick);
+      if (!u) { sel.value = currentUser ? currentUser.nick : ''; return; }
+
+      const pass = prompt('Enter password for @' + nick + ':');
+      if (pass === null) {
+        sel.value = currentUser ? currentUser.nick : '';
+        return;
+      }
+      if (u.password !== pass) {
+        alert('Incorrect password.');
+        sel.value = currentUser ? currentUser.nick : '';
+        return;
+      }
+      loginUser(nick);
+    });
+  }
+
+  function setupDisplayModal() {
+    const btn = document.getElementById('btn-display-save');
+    if (!btn) return;
+
+    btn.addEventListener('click', function() {
+      const val = getVal('display-input');
+      clearErrors('display-err');
+      if (!validateNick(val)) {
+        setError('display-err', 'Only English letters, 3–24 characters');
+        return;
+      }
+      if (!currentUser) return;
+      currentUser.display = val;
+      saveUsers();
+      updateCurrentUserUI();
+      renderSidebar();
+      hideModal('modal-display');
+    });
+
+    const inp = document.getElementById('display-input');
+    if (inp) {
+      inp.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') btn.click();
+      });
+    }
+  }
+
+  function setupSearch() {
+    const btnSearch = document.getElementById('btn-search');
+    const searchInput = document.getElementById('search-input');
+    const searchResult = document.getElementById('search-result');
+
+    function doSearch() {
+      if (!searchResult) return;
+      const nick = getVal('search-input');
+      if (!nick) {
+        searchResult.classList.remove('visible');
+        searchResult.innerHTML = '';
+        return;
+      }
+
+      const u = findUser(nick);
+      if (!u) {
+        searchResult.classList.add('visible');
+        searchResult.innerHTML = '<div style="color:var(--text-muted);font-size:12px;">No user found with nick: ' + escapeHtml(nick) + '</div>';
+        return;
+      }
+
+      if (currentUser && u.nick === currentUser.nick) {
+        searchResult.classList.add('visible');
+        searchResult.innerHTML = '<div style="color:var(--text-muted);font-size:12px;">That\'s you!</div>';
+        return;
+      }
+
+      const isFav = currentUser && isFavorite(currentUser, u.nick);
+
+      searchResult.classList.add('visible');
+      searchResult.innerHTML = '';
+
+      const inner = document.createElement('div');
+      inner.className = 'search-result-inner';
+
+      const av = document.createElement('div');
+      av.className = 'avatar avatar-sm';
+      av.textContent = getUserInitials(u);
+
+      const info = document.createElement('div');
+      info.style.cssText = 'flex:1;min-width:0;';
+      info.innerHTML = '<div style="font-size:13px;font-weight:600;color:var(--text-primary);">' + escapeHtml(u.display || u.nick) + '</div><div style="font-size:11px;color:var(--text-muted);font-family:Space Mono,monospace;">@' + escapeHtml(u.nick) + '</div>';
+
+      inner.appendChild(av);
+      inner.appendChild(info);
+      searchResult.appendChild(inner);
+
+      const actions = document.createElement('div');
+      actions.className = 'search-result-actions';
+
+      const openBtn = document.createElement('button');
+      openBtn.className = 'btn-primary';
+      openBtn.textContent = 'Open Chat';
+      openBtn.addEventListener('click', function() {
+        openChat(u);
+        searchResult.classList.remove('visible');
+        searchResult.innerHTML = '';
+        if (searchInput) searchInput.value = '';
+      });
+
+      const favBtnSr = document.createElement('button');
+      favBtnSr.className = isFav ? 'btn-ghost' : 'btn-ghost';
+      favBtnSr.textContent = isFav ? '★ Unfavorite' : '☆ Favorite';
+      favBtnSr.addEventListener('click', function() {
+        if (!currentUser) return;
+        toggleFavorite(currentUser, u.nick);
+        renderSidebar();
+        doSearch();
+      });
+
+      actions.appendChild(openBtn);
+      actions.appendChild(favBtnSr);
+      searchResult.appendChild(actions);
+    }
+
+    if (btnSearch) btnSearch.addEventListener('click', doSearch);
+    if (searchInput) {
+      searchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') doSearch();
+      });
+    }
+  }
+
+  function setupChatFavBtn() {
+    const btn = document.getElementById('btn-fav-chat');
+    if (!btn) return;
+    btn.addEventListener('click', function() {
+      if (!currentUser || !currentChat) return;
+      toggleFavorite(currentUser, currentChat.nick);
+      const isFav = isFavorite(currentUser, currentChat.nick);
+      btn.textContent = isFav ? '★' : '☆';
+      renderSidebar();
+    });
+  }
+
+  function setupMessageSend() {
+    const btnSend = document.getElementById('btn-send');
+    const msgInput = document.getElementById('msg-input');
+
+    if (btnSend) btnSend.addEventListener('click', sendMessage);
+
+    if (msgInput) {
+      msgInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      msgInput.addEventListener('input', function() {
+        msgInput.style.height = 'auto';
+        msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + 'px';
+      });
+    }
+  }
+
+  function escapeHtml(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function setupTheme() {
+    const t = loadTheme();
+    applyTheme(t);
+    const btn = document.getElementById('theme-toggle');
+    if (btn) btn.addEventListener('click', toggleTheme);
+  }
+
+  function initStarfield() {
+    const canvas = document.getElementById('starfield');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    let W, H, stars = [], shootingStars = [];
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    const STAR_COUNT = 220;
+
+    function randomRange(a, b) { return a + Math.random() * (b - a); }
+
+    function createStar() {
+      return {
+        x: randomRange(0, W),
+        y: randomRange(0, H),
+        r: randomRange(0.3, 1.8),
+        alpha: randomRange(0.2, 1),
+        speed: randomRange(0.001, 0.005),
+        phase: randomRange(0, Math.PI * 2),
+        twinkle: Math.random() > 0.65
+      };
+    }
+
+    for (let i = 0; i < STAR_COUNT; i++) stars.push(createStar());
+
+    function createShootingStar() {
+      const angle = randomRange(Math.PI * 0.1, Math.PI * 0.45);
+      const speed = randomRange(6, 14);
+      return {
+        x: randomRange(W * 0.1, W * 0.9),
+        y: randomRange(0, H * 0.4),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        len: randomRange(80, 200),
+        alpha: 1,
+        trail: []
+      };
+    }
+
+    let lastShoot = 0;
+    let shootInterval = randomRange(2500, 6000);
+
+    function animate(ts) {
+      requestAnimationFrame(animate);
+
+      const isLight = document.body.classList.contains('light-theme');
+      ctx.clearRect(0, 0, W, H);
+
+      if (!isLight) {
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#05060f');
+        grad.addColorStop(0.5, '#060820');
+        grad.addColorStop(1, '#07090e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#c8d8f8');
+        grad.addColorStop(1, '#dde8ff');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      stars.forEach(s => {
+        let a = s.alpha;
+        if (s.twinkle) {
+          s.phase += s.speed;
+          a = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(s.phase * 60));
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = isLight
+          ? 'rgba(40,70,180,' + (a * 0.5) + ')'
+          : 'rgba(200,215,255,' + a + ')';
+        ctx.fill();
+      });
+
+      if (ts - lastShoot > shootInterval) {
+        shootingStars.push(createShootingStar());
+        lastShoot = ts;
+        shootInterval = randomRange(2500, 6000);
+      }
+
+      shootingStars = shootingStars.filter(ss => ss.alpha > 0.01);
+
+      shootingStars.forEach(ss => {
+        ss.trail.push({x: ss.x, y: ss.y});
+        if (ss.trail.length > 18) ss.trail.shift();
+        ss.x += ss.vx;
+        ss.y += ss.vy;
+        ss.alpha -= 0.025;
+
+        for (let i = 0; i < ss.trail.length; i++) {
+          const ratio = i / ss.trail.length;
+          const ta = ss.alpha * ratio * 0.8;
+          const tr = 1.2 * ratio;
+          ctx.beginPath();
+          ctx.arc(ss.trail[i].x, ss.trail[i].y, tr, 0, Math.PI * 2);
+          ctx.fillStyle = isLight
+            ? 'rgba(79,138,255,' + ta + ')'
+            : 'rgba(180,220,255,' + ta + ')';
+          ctx.fill();
+        }
+
+        const grd = ctx.createRadialGradient(ss.x, ss.y, 0, ss.x, ss.y, 3);
+        grd.addColorStop(0, isLight ? 'rgba(79,138,255,' + ss.alpha + ')' : 'rgba(255,255,255,' + ss.alpha + ')');
+        grd.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.beginPath();
+        ctx.arc(ss.x, ss.y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = grd;
+        ctx.fill();
+      });
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  function init() {
+    loadUsers();
+    loadMessages();
+    setupTheme();
+    setupLandingTabs();
+    setupRegistration();
+    setupLogin();
+    setupForgot();
+    setupAddUser();
+    setupUserSwitcher();
+    setupDisplayModal();
+    setupSearch();
+    setupChatFavBtn();
+    setupMessageSend();
+    initStarfield();
+
+    updateUserSwitcher();
+
+    const savedNick = loadSession();
+    if (savedNick) {
+      const u = findUser(savedNick);
+      if (u) {
+        currentUser = u;
+        updateCurrentUserUI();
+        renderSidebar();
+        hideLanding();
+
+        if (!validateNick(u.display || '')) {
+          showModal('modal-display');
+        }
+      }
+    }
+
+    if (!currentUser) {
+      showLanding();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+
+})();
+</script>
+</body>
+</html>
